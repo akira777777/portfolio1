@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  
+  <!-- Basic Meta Tags -->
+  <title>Portfolio - Mobile Optimized</title>
+  <meta name="description" content="Professional portfolio optimized for mobile devices and iPhone" />
+  <meta name="keywords" content="portfolio, mobile, responsive, developer, web" />
+  <meta name="author" content="Your Name" />
+  
+  <!-- iOS Specific Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Portfolio" />
+  
+  <!-- Prevent iOS auto zoom on input focus -->
+  <meta name="format-detection" content="telephone=no" />
+  
+  <!-- iOS Safe Area Support -->
+  <meta name="viewport-fit" content="cover" />
+  
+  <!-- Theme Colors -->
+  <meta name="theme-color" content="#000000" />
+  <meta name="msapplication-TileColor" content="#000000" />
+  
+  <!-- Icons for iOS -->
+  <link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png" />
+  <link rel="apple-touch-icon" sizes="60x60" href="/apple-touch-icon-60x60.png" />
+  <link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png" />
+  <link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon-76x76.png" />
+  <link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png" />
+  <link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png" />
+  <link rel="apple-touch-icon" sizes="144x144" href="/apple-touch-icon-144x144.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png" />
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  
+  <!-- Safari Pinned Tab -->
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#000000" />
+  
+  <!-- Preload Critical Resources -->
+  <link rel="preload" href="/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  
+  <!-- Critical CSS for above-the-fold content -->
+  <style>
+    /* Critical CSS for immediate rendering */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Inter', sans-serif;
+      line-height: 1.6;
+      color: #333;
+      background: #fff;
+      overflow-x: hidden;
+    }
+    
+    /* iOS specific fixes */
+    @supports (-webkit-backdrop-filter: blur(20px)) {
+      .ios-blur {
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+      }
+    }
+    
+    /* Safe area support for iPhone X and newer */
+    .safe-area-top {
+      padding-top: env(safe-area-inset-top);
+    }
+    
+    .safe-area-bottom {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    
+    .safe-area-left {
+      padding-left: env(safe-area-inset-left);
+    }
+    
+    .safe-area-right {
+      padding-right: env(safe-area-inset-right);
+    }
+    
+    /* Touch optimization */
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    
+    /* Prevent bounce scroll on iOS */
+    .no-bounce {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow-y: scroll;
+      -webkit-overflow-scrolling: touch;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <!-- iOS PWA Install Banner -->
+  <div id="ios-pwa-prompt" class="hidden">
+    <div class="ios-prompt-content">
+      <p>Установить на iPhone: нажмите <span class="share-icon">⎋</span> и выберите "Добавить на экран домой"</p>
+      <button onclick="closeIOSPrompt()">Закрыть</button>
+    </div>
+  </div>
+  
+  <script type="module" src="/src/main.tsx"></script>
+  
+  <!-- iOS specific scripts -->
+  <script>
+    // Prevent zoom on iOS when input is focused
+    document.addEventListener('gesturestart', function (e) {
+      e.preventDefault();
+    });
+    
+    // iOS PWA detection and prompt
+    function isIOS() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent);
+    }
+    
+    function isInStandaloneMode() {
+      return 'standalone' in navigator && navigator.standalone;
+    }
+    
+    function closeIOSPrompt() {
+      document.getElementById('ios-pwa-prompt').style.display = 'none';
+      localStorage.setItem('ios-pwa-prompt-closed', 'true');
+    }
+    
+    // Show iOS install prompt
+    if (isIOS() && !isInStandaloneMode() && !localStorage.getItem('ios-pwa-prompt-closed')) {
+      setTimeout(() => {
+        const prompt = document.getElementById('ios-pwa-prompt');
+        if (prompt) {
+          prompt.classList.remove('hidden');
+        }
+      }, 3000);
+    }
+    
+    // Prevent rubber band scrolling
+    document.body.addEventListener('touchmove', function(e) {
+      if (document.body.scrollHeight <= window.innerHeight) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+  </script>
+  
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(registration => {
+            console.log('SW registered: ', registration);
+          })
+          .catch(registrationError => {
+            console.log('SW registration failed: ', registrationError);
+          });
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{
+  "name": "portfolio-mobile",
+  "version": "1.0.0",
+  "description": "Modern mobile-optimized portfolio with iPhone support",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "vite build && vercel deploy",
+    "analyze": "vite-bundle-analyzer",
+    "test": "vitest",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "format": "prettier --write .",
+    "ios-setup": "node scripts/ios-setup.js",
+    "ios-test": "npm run build && npm run ios-setup"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.5.0",
+    "framer-motion": "^12.29.0",
+    "intersection-observer": "^0.12.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.3",
+    "three": "^0.182.0",
+    "web-vitals": "^4.2.4"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^18.3.27",
+    "@types/react-dom": "^18.3.7",
+    "@typescript-eslint/eslint-plugin": "^8.53.1",
+    "@typescript-eslint/parser": "^8.53.1",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.39.2",
+    "eslint-plugin-react": "^7.37.2",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "postcss": "^8.5.6",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^3.4.16",
+    "typescript": "^5.7.4",
+    "vite": "^5.4.21",
+    "vite-bundle-analyzer": "^0.11.1",
+    "vite-plugin-pwa": "^0.20.5",
+    "vitest": "^2.1.9",
+    "workbox-window": "^7.4.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead",
+    "iOS >= 13",
+    "Safari >= 13"
+  ],
+  "keywords": [
+    "portfolio",
+    "react",
+    "vite",
+    "mobile",
+    "ios",
+    "pwa",
+    "responsive"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
