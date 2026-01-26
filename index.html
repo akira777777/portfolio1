@@ -1,182 +1,88 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  
-  <!-- Basic Meta Tags -->
-  <title>Portfolio - Mobile Optimized</title>
-  <meta name="description" content="Professional portfolio optimized for mobile devices and iPhone" />
-  <meta name="keywords" content="portfolio, mobile, responsive, developer, web" />
-  <meta name="author" content="Your Name" />
-  
-  <!-- iOS Specific Meta Tags -->
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Portfolio" />
-  
-  <!-- Prevent iOS auto zoom on input focus -->
-  <meta name="format-detection" content="telephone=no" />
-  
-  <!-- iOS Safe Area Support -->
-  <meta name="viewport-fit" content="cover" />
-  
-  <!-- Theme Colors -->
-  <meta name="theme-color" content="#000000" />
-  <meta name="msapplication-TileColor" content="#000000" />
-  
-  <!-- Icons for iOS -->
-  <link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png" />
-  <link rel="apple-touch-icon" sizes="60x60" href="/apple-touch-icon-60x60.png" />
-  <link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png" />
-  <link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon-76x76.png" />
-  <link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png" />
-  <link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png" />
-  <link rel="apple-touch-icon" sizes="144x144" href="/apple-touch-icon-144x144.png" />
-  <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png" />
-  
-  <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
-  
-  <!-- Safari Pinned Tab -->
-  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#000000" />
-  
-  <!-- Preload Critical Resources -->
-  <!-- Font preload removed - using system fonts instead -->
-  
-  <!-- Critical CSS for above-the-fold content -->
-  <style>
-    /* Critical CSS for immediate rendering */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
-    html {
-      font-size: 16px;
-      -webkit-text-size-adjust: 100%;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-    
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Inter', sans-serif;
-      line-height: 1.6;
-      color: #333;
-      background: #fff;
-      overflow-x: hidden;
-    }
-    
-    /* iOS specific fixes */
-    @supports (-webkit-backdrop-filter: blur(20px)) {
-      .ios-blur {
-        -webkit-backdrop-filter: blur(20px);
-        backdrop-filter: blur(20px);
-      }
-    }
-    
-    /* Safe area support for iPhone X and newer */
-    .safe-area-top {
-      padding-top: env(safe-area-inset-top);
-    }
-    
-    .safe-area-bottom {
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    
-    .safe-area-left {
-      padding-left: env(safe-area-inset-left);
-    }
-    
-    .safe-area-right {
-      padding-right: env(safe-area-inset-right);
-    }
-    
-    /* Touch optimization */
-    .touch-target {
-      min-height: 44px;
-      min-width: 44px;
-    }
-    
-    /* Prevent bounce scroll on iOS */
-    .no-bounce {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      overflow-y: scroll;
-      -webkit-overflow-scrolling: touch;
-    }
-  </style>
-</head>
-<body>
-  <div id="root"></div>
-  
-  <!-- iOS PWA Install Banner -->
-  <div id="ios-pwa-prompt" class="hidden">
-    <div class="ios-prompt-content">
-      <p>Установить на iPhone: нажмите <span class="share-icon">⎋</span> и выберите "Добавить на экран домой"</p>
-      <button onclick="closeIOSPrompt()">Закрыть</button>
-    </div>
-  </div>
-  
-  <!-- Guard React DevTools hook to avoid undefined access in browsers without the extension -->
-  <script>
-    window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = window.__REACT_DEVTOOLS_GLOBAL_HOOK__ || {
-      isDisabled: true,
-      supportsFiber: true,
-      renderers: new Map(),
-      inject: () => {},
-      onCommitFiberRoot: () => {},
-      onCommitFiberUnmount: () => {},
-      sub: () => () => {}
-    }
-  </script>
 
-  <script type="module" src="/src/main.tsx"></script>
-  
-  <!-- iOS specific scripts -->
-  <script>
-    // Prevent zoom on iOS when input is focused
-    document.addEventListener('gesturestart', function (e) {
-      e.preventDefault();
-    });
-    
-    // iOS PWA detection and prompt
-    function isIOS() {
-      return /iPad|iPhone|iPod/.test(navigator.userAgent);
-    }
-    
-    function isInStandaloneMode() {
-      return 'standalone' in navigator && navigator.standalone;
-    }
-    
-    function closeIOSPrompt() {
-      document.getElementById('ios-pwa-prompt').style.display = 'none';
-      localStorage.setItem('ios-pwa-prompt-closed', 'true');
-    }
-    
-    // Show iOS install prompt
-    if (isIOS() && !isInStandaloneMode() && !localStorage.getItem('ios-pwa-prompt-closed')) {
-      setTimeout(() => {
-        const prompt = document.getElementById('ios-pwa-prompt');
-        if (prompt) {
-          prompt.classList.remove('hidden');
-        }
-      }, 3000);
-    }
-    
-    // Prevent rubber band scrolling
-    document.body.addEventListener('touchmove', function(e) {
-      if (document.body.scrollHeight <= window.innerHeight) {
-        e.preventDefault();
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AstraDev | Quiet, Confident Digital Experiences</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary: #6366f1;
+        --bg: #0a0a0a;
       }
-    }, { passive: false });
-  </script>
-</body>
+      body {
+        font-family: 'DM Sans', sans-serif;
+        background-color: var(--bg);
+        color: #ffffff;
+        scroll-behavior: smooth;
+      }
+      .font-serif {
+        font-family: 'Instrument Serif', serif;
+      }
+      .marquee-container {
+        display: flex;
+        overflow: hidden;
+        user-select: none;
+        gap: 2rem;
+      }
+      .marquee-content {
+        flex-shrink: 0;
+        display: flex;
+        justify-content: space-around;
+        gap: 2rem;
+        min-width: 100%;
+        animation: scroll 20s linear infinite;
+      }
+      @keyframes scroll {
+        from { transform: translateX(0); }
+        to { transform: translateX(-100%); }
+      }
+      .progressive-blur {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 10;
+        background: linear-gradient(to bottom, transparent, var(--bg));
+        mask-image: linear-gradient(to bottom, transparent, black);
+      }
+      .service-card {
+        background: #111111;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      .service-card:hover {
+        border-color: rgba(255, 255, 255, 0.2);
+        background: #161616;
+      }
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0a0a0a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #222;
+        border-radius: 10px;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "@google/genai": "https://esm.sh/@google/genai@^1.38.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="antialiased selection:bg-white selection:text-black">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
 </html>
