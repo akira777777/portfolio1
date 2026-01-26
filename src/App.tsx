@@ -2,6 +2,14 @@ import React, { useEffect, lazy, Suspense, useState, useCallback, useMemo } from
 import { motion } from 'framer-motion'
 import { isIOS, getSafeAreaInsets, optimizeForIOS } from './utils/ios'
 
+// Import new Figma-based components
+import { Navbar } from '../components/Navbar'
+import Footer from '../components/Footer'
+import { Carousel } from '../components/Carousel'
+import { ContactWindow } from '../components/ContactWindow'
+import { ActionButton } from '../components/ActionButton'
+import { MessageContainer } from '../components/Message'
+
 // Lazy load heavy components
 const Hero = lazy(() => import('./components/ui/Hero'))
 const ProjectsSection = lazy(() => import('./components/sections/ProjectsSection'))
@@ -17,6 +25,46 @@ const NAV_ITEMS = [
   { id: 'about', label: 'Обо мне' },
   { id: 'contact', label: 'Контакты' },
 ] as const
+
+// Sample carousel items for featured work
+const CAROUSEL_ITEMS = [
+  {
+    id: '1',
+    title: 'E-Commerce Platform',
+    description: 'Modern shopping experience with React',
+    tags: ['React', 'TypeScript'],
+    image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=400&h=300&fit=crop',
+  },
+  {
+    id: '2',
+    title: 'SaaS Dashboard',
+    description: 'Analytics dashboard with real-time data',
+    tags: ['Next.js', 'Tailwind'],
+    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop',
+  },
+  {
+    id: '3',
+    title: 'Mobile App',
+    description: 'Native mobile application',
+    tags: ['React Native', 'Firebase'],
+    image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400&h=300&fit=crop',
+  },
+  {
+    id: '4',
+    title: 'Web3 Platform',
+    description: 'Blockchain integration showcase',
+    tags: ['Web3', 'Solidity'],
+    image: 'https://images.unsplash.com/photo-1639762681033-cb38f990cb7b?w=400&h=300&fit=crop',
+  },
+]
+
+// Sample messages for chat demo
+const SAMPLE_MESSAGES = [
+  { content: 'Hey, how are you?', isSent: false, timestamp: '10:30' },
+  { content: "I'm doing great, thanks for asking!", isSent: true, timestamp: '10:31' },
+  { content: 'Want to grab coffee later?', isSent: false, timestamp: '10:32' },
+  { content: 'Sure! 2 PM at the usual place?', isSent: true, timestamp: '10:33' },
+]
 
 function App() {
   const [scrollProgress, setScrollProgress] = useState(0)
@@ -71,11 +119,14 @@ function App() {
         style={{ scaleX: scrollProgress / 100 }}
       />
 
-      {/* Navigation */}
+      {/* New Navbar Component */}
+      <Navbar logoText="Dev" onLogoClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+
+      {/* Navigation - Original */}
       <motion.nav
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        className="fixed top-0 left-0 right-0 pt-safe px-safe bg-white/80 backdrop-blur-lg border-b border-slate-200/50 z-40"
+        className="fixed top-10 left-0 right-0 pt-safe px-safe bg-white/80 backdrop-blur-lg border-b border-slate-200/50 z-40"
       >
         <div className="max-w-6xl mx-auto h-16 flex items-center justify-between">
           <motion.div
@@ -153,52 +204,92 @@ function App() {
         <ContactSection />
       </Suspense>
 
-      {/* Footer */}
-      <footer className="pb-safe px-safe bg-gradient-to-t from-slate-900 to-slate-800 text-white mt-20">
-        <div className="max-w-6xl mx-auto py-12 border-t border-slate-700/50">
+      {/* Featured Work Section - Carousel Component */}
+      <section className="py-16 bg-gradient-to-b from-white to-slate-50">
+        <div className="max-w-6xl mx-auto px-safe">
           <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="flex flex-col md:flex-row justify-between items-center gap-8"
+            className="mb-12"
           >
-            <div>
-              <h3 className="text-xl font-bold mb-2">
-                Dev Portfolio
-              </h3>
-              <p className="text-slate-400">
-                Создание современных, быстрых и красивых веб-приложений
-              </p>
-            </div>
-
-            <div className="flex gap-4">
-              {['GitHub', 'LinkedIn', 'Twitter'].map((social) => (
-                <motion.a
-                  key={social}
-                  href="#"
-                  className="px-4 py-2 rounded-lg bg-slate-700/50 hover:bg-slate-600 transition-colors"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  {social}
-                </motion.a>
-              ))}
-            </div>
+            <h2 className="text-4xl font-bold text-slate-900 mb-4">Избранные проекты</h2>
+            <p className="text-slate-600">Потрите для просмотра</p>
           </motion.div>
+          <Carousel items={CAROUSEL_ITEMS} onItemClick={(item) => console.log('Clicked:', item)} />
+        </div>
+      </section>
 
+      {/* Contact Window Section */}
+      <section className="py-16 bg-white">
+        <div className="max-w-6xl mx-auto px-safe">
           <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="mt-8 pt-8 border-t border-slate-700/50 text-center text-slate-400 text-sm"
+            className="flex flex-col items-center"
           >
-            <p>
-              © {currentYear} Dev Portfolio. Все права защищены. •{' '}
-              <span className="text-slate-500">Оптимизирован для iOS и мобильных устройств</span>
-            </p>
+            <ContactWindow isMobile={false} />
           </motion.div>
         </div>
-      </footer>
+      </section>
+
+      {/* Chat Demo Section */}
+      <section className="py-16 bg-slate-50">
+        <div className="max-w-2xl mx-auto px-safe">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-3xl font-bold text-slate-900 mb-8">Chat Interface</h2>
+            <div className="bg-white rounded-lg shadow-lg p-6 border border-slate-200">
+              <MessageContainer messages={SAMPLE_MESSAGES} />
+              <div className="mt-4 flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Type your message..."
+                  className="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  className="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                  title="Send message"
+                >
+                  Send
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Action Buttons Demo */}
+      <section className="py-16 bg-white">
+        <div className="max-w-6xl mx-auto px-safe">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center"
+          >
+            <h2 className="text-3xl font-bold text-slate-900 mb-8">Быстрые ссылки</h2>
+            <div className="flex flex-wrap justify-center gap-6">
+              <ActionButton variant="figma" onClick={() => window.open('https://figma.com')}>
+                Figma
+              </ActionButton>
+              <ActionButton variant="github" onClick={() => window.open('https://github.com')}>
+                GitHub
+              </ActionButton>
+              <ActionButton variant="notion" onClick={() => window.open('https://notion.so')}>
+                Notion
+              </ActionButton>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* New Footer Component */}
+      <Footer companyName="Dev Portfolio" year={currentYear} />
 
       {/* Scroll to top button */}
       {scrollProgress > 20 && (
