@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   
   <!-- Basic Meta Tags -->
   <title>Portfolio - Mobile Optimized</title>
@@ -12,6 +12,7 @@
   
   <!-- iOS Specific Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Portfolio" />
   
@@ -44,7 +45,7 @@
   <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#000000" />
   
   <!-- Preload Critical Resources -->
-  <link rel="preload" href="/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Font preload removed - using system fonts instead -->
   
   <!-- Critical CSS for above-the-fold content -->
   <style>
@@ -124,6 +125,19 @@
     </div>
   </div>
   
+  <!-- Guard React DevTools hook to avoid undefined access in browsers without the extension -->
+  <script>
+    window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = window.__REACT_DEVTOOLS_GLOBAL_HOOK__ || {
+      isDisabled: true,
+      supportsFiber: true,
+      renderers: new Map(),
+      inject: () => {},
+      onCommitFiberRoot: () => {},
+      onCommitFiberUnmount: () => {},
+      sub: () => () => {}
+    }
+  </script>
+
   <script type="module" src="/src/main.tsx"></script>
   
   <!-- iOS specific scripts -->
@@ -163,21 +177,6 @@
         e.preventDefault();
       }
     }, { passive: false });
-  </script>
-  
-  <!-- Service Worker Registration -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
-          .then(registration => {
-            console.log('SW registered: ', registration);
-          })
-          .catch(registrationError => {
-            console.log('SW registration failed: ', registrationError);
-          });
-      });
-    }
   </script>
 </body>
 </html>

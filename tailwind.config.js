@@ -30,7 +30,7 @@ export default {
       minWidth: {
         'touch-target': '44px' // iOS minimum touch target
       },
-      // iOS-optimized colors
+      // Premium color palette
       colors: {
         // iOS system colors (light/dark adaptive)
         'ios-blue': '#007AFF',
@@ -57,6 +57,11 @@ export default {
         'ios-label-secondary': '#3C3C43',
         'ios-label-tertiary': '#3C3C43',
         'ios-label-quaternary': '#3C3C43',
+        // Premium gradient colors
+        'gradient-from': '#0f172a',
+        'gradient-to': '#1e293b',
+        'accent-primary': '#3b82f6',
+        'accent-secondary': '#8b5cf6',
       },
       // iOS-optimized typography
       fontFamily: {
@@ -81,11 +86,20 @@ export default {
         'ios-button': '12px',
         'ios-card': '16px',
       },
-      // iOS-optimized shadows
+      // Premium shadows with depth
       boxShadow: {
         'ios': '0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06)',
         'ios-elevated': '0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06)',
         'ios-card': '0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.05)',
+        'premium': '0 20px 60px rgba(0, 0, 0, 0.15)',
+        'premium-lg': '0 30px 80px rgba(0, 0, 0, 0.2)',
+        'glow': '0 0 30px rgba(59, 130, 246, 0.3)',
+      },
+      // Premium gradients
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'gradient-mesh': 'linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1))',
+        'gradient-premium': 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
       },
       // iOS-optimized animations
       animation: {
@@ -93,6 +107,9 @@ export default {
         'ios-fade': 'fadeIn 0.2s ease-out',
         'ios-slide-up': 'slideUp 0.3s ease-out',
         'ios-scale': 'scaleIn 0.2s ease-out',
+        'float': 'float 3s ease-in-out infinite',
+        'glow': 'glow 2s ease-in-out infinite',
+        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
       },
       keyframes: {
         fadeIn: {
@@ -106,6 +123,19 @@ export default {
         scaleIn: {
           '0%': { transform: 'scale(0.95)', opacity: '0' },
           '100%': { transform: 'scale(1)', opacity: '1' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-20px)' },
+        },
+        glow: {
+          '0%, 100%': { boxShadow: '0 0 20px rgba(59, 130, 246, 0.3)' },
+          '50%': { boxShadow: '0 0 40px rgba(59, 130, 246, 0.6)' },
+        },
+        'pulse-glow': {
+          '0%': { opacity: '1' },
+          '50%': { opacity: '0.7' },
+          '100%': { opacity: '1' },
         },
       },
       // iOS-optimized transitions
@@ -182,7 +212,7 @@ export default {
       };
 
       const newComponents = {
-        // iOS button component
+        // Premium button component
         '.btn-ios': {
           'display': 'inline-flex',
           'align-items': 'center',
@@ -194,19 +224,31 @@ export default {
           'min-width': '44px',
           'touch-action': 'manipulation',
           '-webkit-tap-highlight-color': 'transparent',
-          'transition': 'all 0.2s ease',
+          'transition': 'all 0.2s ease-out',
           'user-select': 'none',
+          'position': 'relative',
+          'overflow': 'hidden',
           '&:active': {
-            'transform': 'scale(0.95)',
+            'transform': 'scale(0.96)',
+          },
+          '&:hover': {
+            'transform': 'translateY(-2px)',
+            'box-shadow': '0 8px 16px rgba(0, 0, 0, 0.15)',
           },
         },
-        // iOS card component
+        // Premium card component
         '.card-ios': {
           'background-color': '#FFFFFF',
           'border-radius': '16px',
           'box-shadow': '0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.05)',
           'padding': '20px',
           'overflow': 'hidden',
+          'position': 'relative',
+          'transition': 'all 0.3s ease-out',
+          '&:hover': {
+            'box-shadow': '0 20px 50px rgba(0, 0, 0, 0.15)',
+            'transform': 'translateY(-4px)',
+          },
         },
         // iOS input component
         '.input-ios': {
@@ -218,6 +260,7 @@ export default {
           'background-color': 'transparent',
           'min-height': '44px',
           'touch-action': 'manipulation',
+          'transition': 'all 0.2s ease-out',
           '&:focus': {
             'outline': 'none',
             'border-color': '#007AFF',

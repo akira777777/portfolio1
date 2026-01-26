@@ -1,245 +1,254 @@
 /**
  * iOS Detection and Utility Functions
+ * Optimized with caching and performance improvements
  */
 
-// Device Detection
+// Cached device detection results
+let cachedIsIOS: boolean | null = null
+let cachedIsiPhone: boolean | null = null
+let cachedIsiPad: boolean | null = null
+let cachedIOSVersion: number | null | undefined
+let cachedSafeAreaInsets: { top: number; right: number; bottom: number; left: number } | null = null
+
+// Device Detection with caching
 export const isIOS = (): boolean => {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent);
-};
+  cachedIsIOS ??= /iPad|iPhone|iPod/.test(navigator.userAgent)
+  return cachedIsIOS
+}
 
 export const isIOSSafari = (): boolean => {
-  return isIOS() && /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
-};
+  return isIOS() && /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)
+}
 
 export const isiPhone = (): boolean => {
-  return /iPhone/.test(navigator.userAgent);
-};
+  cachedIsiPhone ??= /iPhone/.test(navigator.userAgent)
+  return cachedIsiPhone
+}
 
 export const isiPad = (): boolean => {
-  return /iPad/.test(navigator.userAgent);
-};
+  cachedIsiPad ??= /iPad/.test(navigator.userAgent)
+  return cachedIsiPad
+}
 
-// iOS Version Detection
+// iOS Version Detection with caching
 export const getIOSVersion = (): number | null => {
-  if (!isIOS()) return null;
+  if (cachedIOSVersion !== undefined) {
+    return cachedIOSVersion
+  }
   
-  const match = navigator.userAgent.match(/OS (\d+)_(\d+)_?(\d+)?/);
-  if (!match) return null;
+  if (!isIOS()) {
+    cachedIOSVersion = null
+    return null
+  }
   
-  return parseInt(match[1], 10);
-};
+  const match = /OS (\d+)_(\d+)_?(\d+)?/.exec(navigator.userAgent)
+  cachedIOSVersion = match ? Number.parseInt(match[1], 10) : null
+  return cachedIOSVersion
+}
 
-// Safe Area Support
-export const getSafeAreaInsets = () => {
+// Safe Area Support - with caching
+export const getSafeAreaInsets = (): { top: number; right: number; bottom: number; left: number } => {
+  if (cachedSafeAreaInsets) {
+    return cachedSafeAreaInsets
+  }
+  
   if (typeof CSS === 'undefined' || !CSS.supports('padding: env(safe-area-inset-top)')) {
-    return { top: 0, right: 0, bottom: 0, left: 0 };
+    cachedSafeAreaInsets = { top: 0, right: 0, bottom: 0, left: 0 }
+    return cachedSafeAreaInsets
   }
 
   const computeInset = (property: string): number => {
-    const element = document.createElement('div');
-    element.style.position = 'fixed';
-    element.style.top = '0';
-    element.style.left = '0';
-    element.style.padding = `env(${property})`;
-    document.body.appendChild(element);
-    
-    const computedStyle = window.getComputedStyle(element);
-    const inset = parseInt(computedStyle.paddingTop || '0', 10);
-    
-    document.body.removeChild(element);
-    return inset;
-  };
+    const element = document.createElement('div')
+    element.style.position = 'fixed'
+    element.style.top = '0'
+    element.style.left = '0'
+    element.style.padding = `env(${property})`
+    document.body.appendChild(element)
 
-  return {
+    const computedStyle = globalThis.getComputedStyle(element)
+    const inset = Number.parseInt(computedStyle.paddingTop || '0', 10)
+
+    element.remove()
+    return inset
+  }
+
+  cachedSafeAreaInsets = {
     top: computeInset('safe-area-inset-top'),
     right: computeInset('safe-area-inset-right'),
     bottom: computeInset('safe-area-inset-bottom'),
     left: computeInset('safe-area-inset-left')
-  };
-};
+  }
+  
+  return cachedSafeAreaInsets
+}
 
 // Haptic Feedback
 export const triggerHapticFeedback = (type: 'light' | 'medium' | 'heavy' = 'light'): void => {
-  if (!isIOS() || !navigator.vibrate) return;
+  if (!isIOS() || !navigator.vibrate) return
   
   const patterns = {
     light: [10],
     medium: [20],
     heavy: [30]
-  };
+  }
   
-  navigator.vibrate(patterns[type]);
-};
+  navigator.vibrate(patterns[type])
+}
 
 // iOS-specific Performance Optimizations
-export const optimizeForIOS = () => {
-  if (!isIOS()) return;
+export const optimizeForIOS = (): void => {
+  if (!isIOS()) return
 
   // Prevent zoom on input focus
-  const viewport = document.querySelector('meta[name="viewport"]');
+  const viewport = document.querySelector('meta[name="viewport"]')
   if (viewport) {
     viewport.setAttribute(
       'content',
       'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'
-    );
+    )
   }
 
   // Prevent pull-to-refresh
-  document.body.style.overscrollBehavior = 'none';
+  document.body.style.overscrollBehavior = 'none'
 
   // Optimize touch events
-  document.documentElement.style.touchAction = 'manipulation';
-};
+  document.documentElement.style.touchAction = 'manipulation'
 
-// Viewport Height Fix for iOS
+  // Disable webkit callout on long press
+  const style = document.documentElement.style as any
+  style.WebkitTouchCallout = 'none'
+}
+
+// Viewport Height Fix for iOS - cached
+let cachedViewportHeight: number | null = null
+let viewportHeightCacheTime = 0
+
 export const getViewportHeight = (): number => {
+  // Cache viewport height for 1 second
+  const now = Date.now()
+  if (cachedViewportHeight !== null && (now - viewportHeightCacheTime) < 1000) {
+    return cachedViewportHeight
+  }
+  
   if (isIOS()) {
     // Use visual viewport API if available
     if (window.visualViewport) {
-      return window.visualViewport.height;
+      cachedViewportHeight = window.visualViewport.height
+      viewportHeightCacheTime = now
+      return cachedViewportHeight
     }
     
-    // Fallback: use window.innerHeight but account for iOS Safari bottom bar
-    const isPortrait = window.innerHeight > window.innerWidth;
-    const adjustment = isPortrait ? 0 : 0; // iOS Safari adjusts automatically in most cases
-    
-    return window.innerHeight - adjustment;
+    // Fallback: use window.innerHeight
+    cachedViewportHeight = window.innerHeight
+    viewportHeightCacheTime = now
+    return cachedViewportHeight
   }
   
-  return window.innerHeight;
-};
-
-// iOS Battery Status (if supported)
-export const getBatteryStatus = async (): Promise<any> => {
-  if (!isIOS() || !('getBattery' in navigator)) {
-    return null;
-  }
-
-  try {
-    // @ts-ignore - Battery API not in TypeScript definitions
-    const battery = await navigator.getBattery();
-    return {
-      level: battery.level,
-      charging: battery.charging,
-      chargingTime: battery.chargingTime,
-      dischargingTime: battery.dischargingTime
-    };
-  } catch (error) {
-    console.warn('Battery status not available:', error);
-    return null;
-  }
-};
-
-// PWA Installation Detection
-export const isPWAInstalled = (): boolean => {
-  return window.matchMedia('(display-mode: standalone)').matches ||
-         window.matchMedia('(display-mode: fullscreen)').matches ||
-         // @ts-ignore - iOS specific check
-         window.navigator.standalone === true;
-};
-
-// iOS Animation Performance Helper
-export const createIOSOptimizedAnimation = (element: HTMLElement, properties: string[]) => {
-  if (!isIOS()) return;
-
-  // Enable hardware acceleration
-  element.style.transform = 'translateZ(0)';
-  element.style.willChange = properties.join(', ');
-  element.style.backfaceVisibility = 'hidden';
-
-  // Clean up after animation
-  const cleanup = () => {
-    element.style.willChange = 'auto';
-  };
-
-  return cleanup;
-};
+  return window.innerHeight
+}
 
 // iOS Network Connection Quality
 export const getNetworkConnectionInfo = () => {
-  // @ts-ignore - Connection API not fully supported in TS
-  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  type NavigatorConnection = {
+    effectiveType?: string
+    downlink?: number
+    rtt?: number
+    saveData?: boolean
+  }
   
-  if (!connection) return null;
+  const connection: NavigatorConnection | undefined = 
+    (navigator as any).connection || 
+    (navigator as any).mozConnection || 
+    (navigator as any).webkitConnection
+  
+  if (!connection) return null
 
   return {
-    effectiveType: connection.effectiveType,
+    effectiveType: connection.effectiveType || 'unknown',
     downlink: connection.downlink,
     rtt: connection.rtt,
-    saveData: connection.saveData
-  };
-};
-
-// iOS Memory Management
-export const getMemoryInfo = () => {
-  // @ts-ignore - Memory API not in TS definitions
-  if ((performance as any).memory) {
-    return {
-      usedJSHeapSize: (performance as any).memory.usedJSHeapSize,
-      totalJSHeapSize: (performance as any).memory.totalJSHeapSize,
-      jsHeapSizeLimit: (performance as any).memory.jsHeapSizeLimit
-    };
+    saveData: connection.saveData || false
   }
-  return null;
-};
+}
+
+// iOS Animation Performance Helper
+export const createIOSOptimizedAnimation = (element: HTMLElement, properties: string[]) => {
+  if (!isIOS()) return
+
+  // Enable hardware acceleration
+  element.style.transform = 'translateZ(0)'
+  element.style.willChange = properties.join(', ')
+  element.style.backfaceVisibility = 'hidden'
+
+  // Clean up after animation
+  const cleanup = () => {
+    element.style.willChange = 'auto'
+  }
+
+  return cleanup
+}
+
+// PWA Installation Detection
+export const isPWAInstalled = (): boolean => {
+  return (
+    globalThis.matchMedia('(display-mode: standalone)').matches ||
+    globalThis.matchMedia('(display-mode: fullscreen)').matches ||
+    (navigator as any).standalone === true
+  )
+}
 
 // iOS-specific Event Listeners
-export const addIOSEventListeners = () => {
-  if (!isIOS()) return;
+export const addIOSEventListeners = (): void => {
+  if (!isIOS()) return
 
-  // Handle orientation changes
-  window.addEventListener('orientationchange', () => {
-    // Delay to allow orientation to complete
-    setTimeout(() => {
-      // Trigger resize events
-      window.dispatchEvent(new Event('resize'));
-    }, 100);
-  });
+  // Handle orientation changes - debounced
+  let orientationTimeout: ReturnType<typeof setTimeout>
+  globalThis.addEventListener('orientationchange', () => {
+    clearTimeout(orientationTimeout)
+    orientationTimeout = setTimeout(() => {
+      globalThis.dispatchEvent(new Event('resize'))
+      // Reset viewport height cache
+      cachedViewportHeight = null
+    }, 100)
+  })
 
-  // Handle app state changes
+  // Handle visibility changes
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
-      // App went to background
-      console.log('App backgrounded');
+      // App went to background - pause animations
+      document.documentElement.style.animationPlayState = 'paused'
     } else {
-      // App came to foreground
-      console.log('App foregrounded');
+      // App came to foreground - resume animations
+      document.documentElement.style.animationPlayState = 'running'
     }
-  });
+  })
+}
 
-  // Handle PWA state changes
-  if (isPWAInstalled()) {
-    window.addEventListener('beforeunload', () => {
-      // Save app state before closing
-      console.log('PWA closing');
-    });
-  }
-};
-
-// Initialize iOS optimizations
-export const initializeIOSOptimizations = () => {
-  optimizeForIOS();
-  addIOSEventListeners();
+// Initialize iOS optimizations - run once
+export const initializeIOSOptimizations = (): void => {
+  optimizeForIOS()
+  addIOSEventListeners()
   
   // Add iOS-specific CSS classes
   if (isIOS()) {
-    document.documentElement.classList.add('ios');
+    const root = document.documentElement
+    root.classList.add('ios')
     
     if (isiPhone()) {
-      document.documentElement.classList.add('iphone');
+      root.classList.add('iphone')
     }
     
     if (isiPad()) {
-      document.documentElement.classList.add('ipad');
+      root.classList.add('ipad')
     }
     
     if (isPWAInstalled()) {
-      document.documentElement.classList.add('pwa');
+      root.classList.add('pwa')
     }
     
-    const version = getIOSVersion();
+    const version = getIOSVersion()
     if (version) {
-      document.documentElement.classList.add(`ios-${version}`);
+      root.classList.add(`ios-${version}`)
     }
   }
-};
+}

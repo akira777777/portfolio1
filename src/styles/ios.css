@@ -30,8 +30,8 @@
 
 /* iOS Scroll Behavior */
 .ios-scroll {
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* iOS Input Styling */
@@ -60,10 +60,10 @@
 /* iOS Animation Performance */
 .ios-animation {
   will-change: transform;
-  transform: translateZ(0);
   -webkit-transform: translateZ(0);
-  backface-visibility: hidden;
+  transform: translateZ(0);
   -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 /* iOS Status Bar Styling */
@@ -96,12 +96,10 @@
 /* iOS Performance Optimizations */
 .ios-performance {
   /* Reduce reflows and repaints */
-  contain: layout style paint;
-  
-  /* GPU acceleration */
+  -webkit-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
   
-  /* Optimize compositing */
+  /* GPU acceleration */
   will-change: transform;
 }
 
@@ -114,14 +112,15 @@
 
 /* iOS Pull-to-refresh prevention */
 .prevent-pull-refresh {
-  overscroll-behavior-y: contain;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* iOS Keyboard handling */
 .ios-keyboard-fix {
   /* Prevents layout shift when keyboard appears */
-  height: 100vh;
   height: -webkit-fill-available;
+  height: 100vh;
 }
 
 /* iOS Loading States */
