@@ -12,8 +12,7 @@ export default defineConfig(({ mode }) => {
       plugins: [react()],
       build: {
         outDir: 'dist',
-        sourcemap: false,
-        minify: 'terser'
+        sourcemap: false
       },
       define: {
         'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY || 'placeholder'),
