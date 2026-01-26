@@ -3,12 +3,12 @@ import { motion } from 'framer-motion'
 import { isIOS, getSafeAreaInsets, optimizeForIOS } from './utils/ios'
 
 // Import new Figma-based components
-import { Navbar } from '../components/Navbar'
-import Footer from '../components/Footer'
-import { Carousel } from '../components/Carousel'
-import { ContactWindow } from '../components/ContactWindow'
-import { ActionButton } from '../components/ActionButton'
-import { MessageContainer } from '../components/Message'
+import { Navbar } from '../../components/Navbar'
+import Footer from '../../components/Footer'
+import { Carousel } from '../../components/Carousel'
+import { ContactWindow } from '../../components/ContactWindow'
+import { ActionButton } from '../../components/ActionButton'
+import { MessageContainer } from '../../components/Message'
 
 // Lazy load heavy components
 const Hero = lazy(() => import('./components/ui/Hero'))
