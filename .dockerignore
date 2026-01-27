@@ -1,11 +1,15 @@
-node_modules
-npm-debug.log
-dist
-.env
-.env.local
-.env.*.local
-.git
-.gitignore
-.vscode
-*.md
-.DS_Store
+# Ignore Docker-related files
+# Containers
+.dockerignore
+
+# Docker volumes
+docker-volumes/
+.docker/
+
+# Environment files (use .env.local instead)
+.env.production
+.env.staging
+
+# Container logs
+docker-logs/
+*.log

@@ -1,0 +1,54 @@
+name: Docker Build & Push
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build production image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: false
+          tags: portfolio-prod:latest
+          cache-from: type=registry,ref=portfolio-prod:buildcache
+          cache-to: type=registry,ref=portfolio-prod:buildcache,mode=max
+
+      - name: Build development image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile.dev
+          push: false
+          tags: portfolio-dev:latest
+          cache-from: type=registry,ref=portfolio-dev:buildcache
+          cache-to: type=registry,ref=portfolio-dev:buildcache,mode=max
+
+      - name: Test production build
+        run: |
+          docker build -f Dockerfile -t portfolio-prod:test .
+          docker run --rm portfolio-prod:test npm --version
+
+      - name: Test development build
+        run: |
+          docker build -f Dockerfile.dev -t portfolio-dev:test .
+          docker run --rm portfolio-dev:test npm --version

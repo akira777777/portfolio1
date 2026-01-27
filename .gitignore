@@ -24,3 +24,10 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Docker volumes and caches
+docker-volumes/
+.docker/
+docker-logs/
+.env.production
+.env.staging

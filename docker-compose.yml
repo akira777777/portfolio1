@@ -1,18 +1,45 @@
-version: '3.8'
+# Docker Compose для локальной разработки и production
+version: '3.9'
 
 services:
-  app:
+  # Development service
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: portfolio-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - NODE_ENV=development
+    command: npm run dev -- --host
+    networks:
+      - portfolio-network
+    profiles:
+      - dev
+
+  # Production service
+  prod:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        NODE_ENV: production
+    container_name: portfolio-prod
     ports:
       - "3000:3000"
     environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
       - NODE_ENV=production
-    container_name: portfolio-app
-    restart: unless-stopped
     networks:
       - portfolio-network
+    restart: unless-stopped
+    profiles:
+      - prod
 
 networks:
   portfolio-network:
