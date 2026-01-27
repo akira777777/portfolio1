@@ -5,6 +5,7 @@
 This document guides you through all optimizations made to the portfolio project.
 
 **Total Changes:**
+
 - ✅ 5 файлов модифицировано
 - ✅ 2 новых файла создано
 - ✅ 2 документа подготовлено
@@ -16,6 +17,7 @@ This document guides you through all optimizations made to the portfolio project
 ### 1. `services/geminiService.ts`
 
 **What changed:**
+
 - Added retry logic with exponential backoff
 - Added input validation
 - Improved error handling
@@ -37,12 +39,14 @@ try {
 ```
 
 **No breaking changes** - API signature is the same.
-
+```typescript
+await GeminiService.generateBrandBible("Test mission");
 ---
 
 ### 2. `components/Carousel.tsx`
 
-**What changed:**
+```
+
 - Added `React.memo` for performance
 - Optimized with `useMemo` for display items
 - Added `useCallback` for handlers
@@ -57,6 +61,7 @@ try {
 ### 3. `components/Card.tsx`
 
 **What changed:**
+
 - Changed from `<button>` to `<div>` (semantic fix)
 - Added `React.memo`
 - Added lazy loading for images
@@ -71,6 +76,7 @@ try {
 ### 4. `src/App.tsx`
 
 **What changed:**
+
 - Removed duplicate `Navbar` component import
 - Consolidated navigation (removed duplicate nav)
 - Added `handleNavLogoClick` with useCallback
@@ -89,6 +95,7 @@ try {
 **Purpose:** Centralized error handling for API operations
 
 **Usage:**
+
 ```typescript
 import { parseApiError, getUserFriendlyErrorMessage } from './services/apiErrorHandler';
 
@@ -102,6 +109,7 @@ try {
 ```
 
 **Key exports:**
+
 - `ApiError` - Custom error class
 - `parseApiError()` - Parse any error to standard format
 - `getUserFriendlyErrorMessage()` - Get user-facing messages
@@ -114,6 +122,7 @@ try {
 **Purpose:** Track component performance in development
 
 **Usage:**
+
 ```typescript
 import { usePerformanceMonitor, logPerformanceSummary } from './hooks/usePerformanceMonitor';
 
@@ -135,6 +144,7 @@ logPerformanceSummary(); // Shows all collected metrics
 ```
 
 **Key features:**
+
 - Automatic render time tracking
 - API latency recording
 - Development-only logging
@@ -147,6 +157,7 @@ logPerformanceSummary(); // Shows all collected metrics
 ### 1. `OPTIMIZATION-REPORT.md`
 
 Comprehensive report of all optimizations including:
+
 - Before/after comparisons
 - Performance metrics
 - Detailed code changes
@@ -154,6 +165,7 @@ Comprehensive report of all optimizations including:
 - Future recommendations
 
 **Use this to:**
+
 - Understand what was optimized
 - Review performance gains
 - Plan further improvements
@@ -162,6 +174,7 @@ Comprehensive report of all optimizations including:
 ### 2. `BEST-PRACTICES.md`
 
 Complete best practices guide covering:
+
 - Architecture and patterns
 - State management rules
 - Gemini API integration
@@ -171,6 +184,7 @@ Complete best practices guide covering:
 - Common pitfalls
 
 **Use this to:**
+
 - Maintain code consistency
 - Train new developers
 - Reference correct patterns
@@ -183,6 +197,7 @@ Complete best practices guide covering:
 ### For Development
 
 1. **Use the new error handler:**
+
 ```typescript
 import { apiErrorHandler } from './services/apiErrorHandler';
 
@@ -194,7 +209,8 @@ try {
 }
 ```
 
-2. **Monitor performance:**
+1. **Monitor performance:**
+
 ```typescript
 import { usePerformanceMonitor } from './hooks/usePerformanceMonitor';
 
@@ -230,6 +246,7 @@ Before deploying, verify:
 ## 🔍 Verification Steps
 
 ### 1. Verify Gemini Service
+
 ```typescript
 // Test in browser console
 await GeminiService.generateBrandBible("Test mission");
@@ -240,14 +257,16 @@ await GeminiService.generateBrandBible("Test mission");
 ```
 
 ### 2. Verify Component Optimization
-```typescript
+
+```text
 // Enable React DevTools Profiler
 // Record a session while scrolling through Carousel
 // Check that Carousel doesn't re-render unnecessarily
 ```
 
 ### 3. Verify Accessibility
-```
+
+```text
 Open accessibility tree:
 - Mac: Cmd + Option + U
 - Windows: Windows + U + A
@@ -259,6 +278,7 @@ Verify all interactive elements have:
 ```
 
 ### 4. Verify Performance
+
 ```bash
 npm run build:analyze
 # Check that no chunk exceeds 500 KB
@@ -272,6 +292,7 @@ npm run build:analyze
 ### Issue: Gemini API calls still fail after optimizations
 
 **Solution:**
+
 ```bash
 # 1. Check .env.local exists
 cat .env.local | grep GEMINI_API_KEY
@@ -284,6 +305,7 @@ cat .env.local | grep GEMINI_API_KEY
 ### Issue: Components still have bad performance
 
 **Solution:**
+
 ```typescript
 // 1. Run performance monitor
 const { getMetrics } = usePerformanceMonitor('YourComponent');
@@ -302,6 +324,7 @@ export const YourComponent = memo(({ data }) => {
 ### Issue: Images not loading
 
 **Solution:**
+
 ```typescript
 // Check if lazy loading is working:
 // 1. Open DevTools → Network tab
@@ -327,18 +350,21 @@ For issues or questions about the optimizations:
 ## 🎯 Next Steps
 
 ### Short term (This week)
+
 - [ ] Deploy changes to staging
 - [ ] Run comprehensive testing
 - [ ] Get team review
 - [ ] Fix any issues found
 
 ### Medium term (This month)
+
 - [ ] Implement image optimization (WebP, srcset)
 - [ ] Add request caching
 - [ ] Set up error tracking (Sentry)
 - [ ] Monitor performance in production
 
 ### Long term (This quarter)
+
 - [ ] Add virtual scrolling for lists
 - [ ] Implement PWA features
 - [ ] Add analytics

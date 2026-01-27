@@ -1,12 +1,14 @@
 # 📚 React + Gemini Portfolio - Best Practices Guide
+```typescript
+// ✅ Используйте useCallback для обработчиков
+const handleClick = useCallback((id: string) => {
+  updateData(id);
+}, []);
 
-## 🎯 Обзор проекта
+// ❌ Избегайте инлайн функций
+<button onClick={() => updateData(id)} /> // создает новую функцию каждый render
+```
 
-Dual-mode React 19 приложение:
-- **Portfolio Mode:** Демонстрация проектов, навыков, контактов
-- **Brand Generator Mode:** AI-powered генератор бренда с Gemini API
-
-**Ключевые технологии:**
 - React 19 + TypeScript (strict mode)
 - Vite (быстрая разработка и build)
 - Tailwind CSS + Framer Motion
@@ -18,7 +20,8 @@ Dual-mode React 19 приложение:
 ## 🏗️ Архитектура и паттерны
 
 ### Структура файлов
-```
+
+```text
 src/
 ├── App.tsx                 # Главный компонент с маршрутизацией
 ├── main.tsx               # Entry point с инициализацией
@@ -37,6 +40,7 @@ services/
 ### Компонентные паттерны
 
 #### 1. **Мемоизированные функциональные компоненты**
+
 ```typescript
 // ✅ Правильно
 const ComponentContent: React.FC<Props> = ({ data }) => {
@@ -51,6 +55,7 @@ export const Component = React.FC<Props> = ({ data }) => {
 ```
 
 #### 2. **Оптимизированные обработчики**
+
 ```typescript
 // ✅ Используйте useCallback для обработчиков
 const handleClick = useCallback((id: string) => {
@@ -62,6 +67,7 @@ const handleClick = useCallback((id: string) => {
 ```
 
 #### 3. **Кэширование вычислений**
+
 ```typescript
 // ✅ Используйте useMemo для дорогих вычислений
 const displayItems = useMemo(() => {
@@ -79,11 +85,13 @@ const displayItems = items.filter(item => item.visible).sort();
 ### Правила управления состоянием
 
 1. **Используйте локальное состояние по умолчанию**
+
 ```typescript
 const [count, setCount] = useState(0);
 ```
 
-2. **Поднимайте состояние только когда необходимо**
+1. **Поднимайте состояние только когда необходимо**
+
 ```typescript
 // ✅ Хорошо: состояние в компоненте, где оно используется
 function Parent() {
@@ -98,7 +106,8 @@ function GrandParent() {
 }
 ```
 
-3. **useRef для часто меняющихся значений, которые не должны перерисовывать**
+1. **useRef для часто меняющихся значений, которые не должны перерисовывать**
+
 ```typescript
 // ✅ Правильно: не вызывает re-render при изменении scroll position
 const scrollPositions = useRef<Record<string, number>>({});
@@ -113,6 +122,7 @@ scrollPositions.current[tabId] = window.scrollY;
 ### GeminiService - Статический класс
 
 **Никогда не инстанцируйте** - используйте статические методы:
+
 ```typescript
 // ✅ Правильно
 const result = await GeminiService.generateBrandBible(mission);
@@ -125,6 +135,7 @@ const result = await service.generateBrandBible(mission);
 ### Обработка ошибок и Retry логика
 
 Все методы автоматически реализуют:
+
 - **Экспоненциальный backoff:** 1s → 2s → 4s (макс 10s)
 - **Поддержка 429 (rate limit), 500, 503 ошибок**
 - **Валидация входных данных**
@@ -143,6 +154,7 @@ try {
 ### Примеры использования
 
 #### Brand Generation
+
 ```typescript
 const brandBible = await GeminiService.generateBrandBible(
   "Build an innovative AI scheduling assistant for small businesses"
@@ -155,6 +167,7 @@ console.log(brandBible.primaryLogoPrompt); // Logo generation prompt
 ```
 
 #### Image Analysis
+
 ```typescript
 const analysis = await GeminiService.analyzeVision(base64Image);
 console.log(analysis.mission);   // Extracted mission statement
@@ -162,6 +175,7 @@ console.log(analysis.keywords);  // Aesthetic keywords
 ```
 
 #### Image Generation
+
 ```typescript
 const imageUrl = await GeminiService.generateBrandImage(
   "Minimalist tech logo",
@@ -172,6 +186,7 @@ const imageUrl = await GeminiService.generateBrandImage(
 ```
 
 #### Chat with Search
+
 ```typescript
 const response = await GeminiService.chat(
   "What are the latest branding trends?",
@@ -185,6 +200,7 @@ const response = await GeminiService.chat(
 ## 📱 iOS-специфичные оптимизации
 
 ### Safe Area Handling
+
 ```typescript
 // ✅ Используйте Tailwind utilities для safe areas
 <div className="pt-safe pb-safe px-safe">
@@ -198,6 +214,7 @@ const response = await GeminiService.chat(
 ```
 
 ### Device Detection
+
 ```typescript
 import { isIOS, isiPhone, isiPad, getIOSVersion } from './utils/ios';
 
@@ -215,6 +232,7 @@ if (isIOS()) {
 ```
 
 ### Viewport Units
+
 ```tailwind
 /* ✅ Правильно для iOS */
 .container {
@@ -230,6 +248,7 @@ if (isIOS()) {
 ### Обязательные ARIA атрибуты
 
 1. **Кнопки и интерактивные элементы**
+
 ```typescript
 <button
   aria-label="Close modal"
@@ -238,7 +257,8 @@ if (isIOS()) {
 />
 ```
 
-2. **Навигация**
+1. **Навигация**
+
 ```typescript
 <nav aria-label="Main navigation">
   <a href="#" aria-current="page">Home</a>
@@ -246,7 +266,8 @@ if (isIOS()) {
 </nav>
 ```
 
-3. **Списки**
+1. **Списки**
+
 ```typescript
 <div role="list">
   {items.map(item => (
@@ -257,13 +278,15 @@ if (isIOS()) {
 </div>
 ```
 
-4. **Carousel**
+1. **Carousel**
+
 ```typescript
 <button aria-label="Go to next slide" />
 <div aria-current="true">Current indicator</div>
 ```
 
 ### Keyboard Navigation
+
 ```typescript
 // ✅ Поддержите Enter и Space для кнопок
 onKeyDown={(e) => {
@@ -274,6 +297,7 @@ onKeyDown={(e) => {
 ```
 
 ### Image Alt Text
+
 ```typescript
 // ✅ Описательный alt text
 <img 
@@ -286,6 +310,7 @@ onKeyDown={(e) => {
 ```
 
 ### Focus Management
+
 ```typescript
 // ✅ Используйте focus-within для отзыва
 <div className="focus-within:ring-2 focus-within:ring-blue-500">
@@ -300,6 +325,7 @@ onKeyDown={(e) => {
 ### Правила
 
 1. **Mobile-first approach**
+
 ```typescript
 // ✅ Правильно: базовые стили для мобильного
 <div className="text-sm md:text-base lg:text-lg">
@@ -312,7 +338,8 @@ onKeyDown={(e) => {
 </div>
 ```
 
-2. **Используйте CSS переменные для consistent spacing**
+1. **Используйте CSS переменные для consistent spacing**
+
 ```tailwind
 /* Define once */
 @layer components {
@@ -322,7 +349,8 @@ onKeyDown={(e) => {
 }
 ```
 
-3. **Избегайте hardcoded colors**
+1. **Избегайте hardcoded colors**
+
 ```typescript
 // ✅ Правильно: используйте semantic классы
 <div className="bg-slate-900 text-white">
@@ -351,6 +379,7 @@ onKeyDown={(e) => {
 - [ ] **Network**: Tested на медленной сети
 
 ### Development Commands
+
 ```bash
 npm run dev          # Vite dev server на 3001
 npm run build        # Production build
@@ -366,6 +395,7 @@ npm run build:analyze # Bundle size анализ
 ## 🚨 Common Pitfalls to Avoid
 
 ### 1. ❌ API Key Issues
+
 ```typescript
 // ❌ НЕПРАВИЛЬНО: не будет работать
 process.env.API_KEY
@@ -375,6 +405,7 @@ process.env.GEMINI_API_KEY || process.env.API_KEY
 ```
 
 ### 2. ❌ Nested Buttons (Hydration Errors)
+
 ```typescript
 // ❌ НЕПРАВИЛЬНО
 <button>
@@ -390,6 +421,7 @@ process.env.GEMINI_API_KEY || process.env.API_KEY
 ```
 
 ### 3. ❌ Missing Dependencies in useEffect
+
 ```typescript
 // ❌ НЕПРАВИЛЬНО: missing dependencies
 useEffect(() => {
@@ -403,6 +435,7 @@ useEffect(() => {
 ```
 
 ### 4. ❌ Not Memoizing in Lists
+
 ```typescript
 // ❌ НЕПРАВИЛЬНО: re-renders на каждый parent render
 {items.map(item => (
@@ -416,6 +449,7 @@ useEffect(() => {
 ```
 
 ### 5. ❌ Async setState Issues
+
 ```typescript
 // ❌ НЕПРАВИЛЬНО: async setState после unmount
 useEffect(() => {
@@ -439,7 +473,8 @@ useEffect(() => {
 ## 📊 Performance Budgets
 
 ### Target Metrics
-```
+
+```text
 Page Load: < 3 seconds
 First Contentful Paint (FCP): < 1.5 seconds
 Largest Contentful Paint (LCP): < 2.5 seconds
@@ -449,14 +484,16 @@ Bundle Size: < 500 KB (all chunks combined)
 ```
 
 ### Component Render Time
-```
+
+```text
 Fast: < 16ms (60 fps)
 Acceptable: 16-100ms
 Slow: > 100ms (needs optimization)
 ```
 
 ### API Response Time
-```
+
+```text
 Excellent: < 200ms
 Good: 200-500ms
 Acceptable: 500-1000ms
@@ -468,6 +505,7 @@ Slow: > 1000ms (consider caching)
 ## 🔐 Security Best Practices
 
 ### API Key Management
+
 ```typescript
 // ✅ ПРАВИЛЬНО: используйте environment variables
 const apiKey = process.env.GEMINI_API_KEY;
@@ -477,6 +515,7 @@ const apiKey = 'sk-...'; // EXPOSED!
 ```
 
 ### Input Validation
+
 ```typescript
 // ✅ ВСЕГДА валидируйте входные данные перед API calls
 GeminiService.generateBrandBible(mission); // Автоматическая валидация
@@ -486,6 +525,7 @@ const unsafePrompt = userInput; // Может быть injection
 ```
 
 ### Error Messages
+
 ```typescript
 // ✅ ПРАВИЛЬНО: generic error messages
 console.error('Failed to load data. Please try again.');
