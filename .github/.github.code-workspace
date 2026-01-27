@@ -1,0 +1,35 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "appmod/appcat"
+		},
+		{
+			"path": "../.vercel"
+		},
+		{
+			"path": "../components"
+		},
+		{
+			"path": "../dist"
+		},
+		{
+			"path": "../node_modules"
+		},
+		{
+			"path": "../public"
+		},
+		{
+			"path": "../scripts"
+		},
+		{
+			"path": "../services"
+		},
+		{
+			"path": "../src"
+		}
+	],
+	"settings": {}
+}
