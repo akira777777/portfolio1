@@ -22,10 +22,7 @@ const GlitchText: React.FC<GlitchTextProps> = ({ text, className = "" }) => {
       <span className="relative z-10 inline-block">{text}</span>
       <span 
         key={glitchKey}
-        className="absolute top-0 left-0 w-full h-full text-red-500 opacity-70 animate-glitch-1"
-        style={{
-          clipPath: 'polygon(0 0, 100% 0, 100% 45%, 0 45%)'
-        }}
+        className="absolute top-0 left-0 w-full h-full text-red-500 opacity-70 animate-glitch-1 clip-path-glitch-1"
       >
         {text}
       </span>
@@ -34,10 +31,7 @@ const GlitchText: React.FC<GlitchTextProps> = ({ text, className = "" }) => {
         className="absolute top-0 left-0 w-full h-full text-cyan-400 opacity-70 animate-glitch-2"
         style={{
           clipPath: 'polygon(0 80%, 100% 20%, 100% 100%, 0 100%)'
-        }}
-      >
-        {text}
-      </span>
+        }} clip-path-glitch-2"an>
     </div>
   );
 };
@@ -71,9 +65,9 @@ const TypewriterText: React.FC<{ text: string; delay?: number }> = ({
 
 const NewHeroSection: React.FC = () => {
   return (
-    <section className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-black flex flex-col justify-center items-center text-white relative overflow-hidden">
+    <section className="min-h-screen bg-linear-to-br from-black via-gray-900 to-black flex flex-col justify-center items-center text-white relative overflow-hidden">
       {/* Background grid pattern */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:100px_100px] animate-pulse"></div>
+      <div className="absolute inset-0 bg-grid-pattern animate-pulse"></div>
       
       {/* Main content */}
       <div className="relative z-10 text-center px-6 max-w-6xl">

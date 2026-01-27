@@ -1,187 +1,191 @@
-# AI Coding Agent Instructions
+# AI Coding Agent Instructions for React + Gemini Portfolio
 
-## Project Overview
-A **React + TypeScript portfolio** featuring an AI-powered Brand Bible Generator. Dual-mode app: portfolio showcase + Gemini-driven brand identity creation (colors, typography, logo prompts).
+**TL;DR**: Dual-mode React 19 app — Portfolio UI showcase + Gemini-powered Brand Bible Generator.
+- **Must-know files**: `src/App.tsx` (routing), `services/geminiService.ts` (AI), `src/styles/ios.css` (mobile)
+- **Key pattern**: Static class `GeminiService` (never instantiated), `activeTab: 'portfolio' | 'generator'` binary routing
+- **iOS first**: Tailwind safe-area utilities (`safe-*`, `btn-ios`), 100vh alternatives, notch handling
+- **Error critical**: Try-catch ALL Gemini calls, log raw responses, validate JSON schemas
+- **API key**: Vite injects as `process.env.GEMINI_API_KEY` (create `.env.local` with `GEMINI_API_KEY=sk-...`)
 
-### Tech Stack
-- **Frontend**: React 19, TypeScript 5.8, Vite 6.2
-- **Styling**: Tailwind CSS (iOS-optimized safe areas, dynamic units)
-- **AI**: Google Gemini API (`@google/genai` v1.38) with structured JSON responses
-- **Build**: Vite with React plugin
-- **3D**: Three.js with React Three Fiber for interactive scenes
-- **Containerization**: Docker + Docker Compose (dev & prod profiles)
+**Quick Tasks**:
+- `npm run dev` — Start Vite (localhost:3000, HMR hot reload)
+- `npm run build` — Strict TypeScript build, source maps off
+- Docker: `./docker.sh start dev` or `docker-compose --profile dev up -d`
 
----
 
-## Critical Architecture Patterns
 
-### App Structure (Root: `src/App.tsx`)
-- **Tab Navigation**: Binary state (`activeTab: 'portfolio' | 'generator'`) controls major view switching
-- **Layout**: Fixed Header/Navbar → Main content (max-width grid) → Footer
-- **Scroll Progress**: Throttled scroll handler (100ms requestAnimationFrame) updates progress bar
-- **iOS Detection**: Lazy iOS optimizations on mount via `initializeIOSOptimizations()` and utilities
+## Architecture Overview
 
-### Two Application Modes
-1. **Portfolio Mode**: Renders Hero → About → Projects → Skills → Contact → Carousel → Chat
-   - Static showcase of developer/designer portfolio
-   - Nested section components in `src/components/sections/`
-2. **Generator Mode**: Brand Bible Generator (future integration)
-   - Gemini-powered brand architecture generation
-   - Takes mission statement → outputs palette, fonts, logo prompts
-
-### Gemini Service Integration (`services/geminiService.ts`)
-- **Static class pattern** (no instantiation) - calls via `GeminiService.methodName()`
-- **Five main flows**:
-  - `generateBrandBible(mission)`: Uses Gemini 3 Pro with thinking mode (32KB budget), JSON schema validation
-  - `analyzeVision(base64Image)`: Vision analysis of mood boards → mission + keywords
-  - `generateBrandImage(prompt, size, style, ratio)`: Image generation with Gemini 3 Pro Image
-  - `editImage(base64Image, editPrompt)`: Image editing with Gemini 2.5 Flash Image
-  - `chat(message, history)`: Search-grounded conversational AI with tool use
-- **API Key**: Injected via Vite `define` in config → `process.env.GEMINI_API_KEY` and `process.env.API_KEY`
-- **Response Format**: Structured JSON via `responseSchema` type definitions
-- **Models Used**: `gemini-3-pro-preview`, `gemini-3-pro-image-preview`, `gemini-3-flash-preview`, `gemini-2.5-flash-image`
-
----
-
-## Project-Specific Conventions
-
-### File Organization
+### App Root (`src/App.tsx`): Binary Tab Routing
 ```
-Root components/          # Deprecated legacy directory (being phased out)
+User clicks portfolio/generator tab
+  ↓
+activeTab state: 'portfolio' | 'generator' (binary)
+  ├─ Portfolio: Hero → About → Projects → Skills → Contact → Chat
+  │  (lazy-loaded sections, Framer Motion scroll animations)
+  └─ Generator: Brand Bible form → results display (pending full integration)
+  ↓
+Scroll handler (100ms throttle via requestAnimationFrame)
+  ↓
+Progress bar animated (Framer Motion)
+```
+
+**State preservation**: `useRef<Record<string, number>>` stores scroll position per tab.
+
+### Gemini Service (`services/geminiService.ts`): Static Class Pattern
+**Never instantiate** — call via `GeminiService.methodName()`.
+
+| Method | Input | Output | Model | Special |
+|--------|-------|--------|-------|---------|
+| `generateBrandBible(mission)` | Text | BrandBible JSON | Gemini 3 Pro | Thinking: 32KB budget, JSON schema |
+| `analyzeVision(base64)` | Image | Mission + keywords | Gemini 3 Vision | Extract from mood board |
+| `generateBrandImage(...)` | Prompt + config | Base64 image | Gemini 3 Image | Text-to-image |
+| `editImage(base64, prompt)` | Image + text | Base64 image | Gemini 2.5 Flash Image | Image-to-image |
+| `chat(message, history)` | Text + context | Grounded response | Gemini 3 Flash | Google Search enabled |
+
+**Critical**: Always wrap in try-catch, log `response.text` on errors, validate JSON schemas match response structure.
+
+---
+
+## Essential Patterns
+
+### File Structure
+```
 src/
+  App.tsx                  # Tab router (activeTab binary state, nav bar, footer)
+  main.tsx                 # Entry: iOS init, service worker, Suspense boundary
   components/
-    Portfolio.tsx         # Main portfolio container
-    sections/             # Sectional components (About, Contact, Projects, Skills, NewHeroSection)
-    three/                # Three.js 3D rendering (Canvas3D, HeroScene)
-    ui/                   # Reusable UI primitives (Button, Badge, Hero, ProjectCard, Section, ErrorBoundary)
-  hooks/                  # React hooks (useScrollProgress)
-  utils/                  # Utilities (ios.ts for safe area handling, viewport optimization)
-  styles/                 # Global CSS (animations.css, ios.css, portfolio.css, new-portfolio.css, index.css)
-  main.tsx                # Entry point with service worker registration + iOS init
-services/
-  geminiService.ts        # Static Gemini API wrapper (all models centralized)
+    Portfolio.tsx          # Legacy container (phasing out)
+    sections/              # Lazy-loaded sections (About, Projects, Skills, Contact, Hero)
+    three/                 # Three.js Canvas3D wrapper, HeroScene
+    ui/                    # Primitives (Button with Framer Motion, Badge, Hero, ErrorBoundary)
+  hooks/useScrollProgress.ts    # Scroll listener hook (100ms throttle)
+  utils/ios.ts             # Safe area utilities, viewport detection
+  styles/
+    index.css              # Tailwind config, color palette
+    ios.css                # Safe area utilities, dynamic viewport units
+    animations.css         # Framer Motion animation definitions
+    portfolio.css          # Portfolio-specific styles (legacy)
+services/geminiService.ts  # Static class (5 methods, all Gemini flows)
+
+components/                # ⚠️ Legacy/Figma (Navbar, Footer, Carousel)
 ```
 
-### TypeScript Patterns
-- **Strict Mode**: `strict: true` in tsconfig enforced - no implicit `any`
-- **Enums for constants**: `Theme`, `ImageSize` (not literal unions)
-- **Interface naming**: `XxxProps` for component props, domain-specific for data (`BrandBible`)
-- **React.FC pattern**: Explicit `React.FC<Props>` with prop destructuring
-- **Error handling**: Try-catch with detailed logging, especially for Gemini API calls
+### TypeScript + Naming
+- **Strict mode enforced** (`tsconfig.json: "strict": true`)
+- **No implicit any** — use generics, interfaces, or explicit types
+- **Interface naming**: `XxxProps` for components; domain names for data (`BrandBible`, `ProjectCard`)
+- **Enums**: Use for constants (not literal unions)
+- **Error handling**: Try-catch + `console.log(raw_response)` for debugging
 
 ### Tailwind + iOS
-- **Safe areas**: Spacing utilities `safe-top`, `safe-bottom`, `safe-left`, `safe-right` from `env()`
-- **Dynamic viewport units**: `screen-ios` (100vh), `screen-dynamic` (100dvh), `screen-small` (100svh)
-- **Touch targets**: iOS minimum 44px for buttons/inputs (`min-h-[44px]`)
-- **Dark mode**: `darkMode: 'media'` respects system preference (CSS class fallback for manual toggle)
-- **iOS-specific utilities**: `ios-font`, `safe-area-*` classes for notch/safe zone handling
+- **Safe areas**: `safe-top`, `safe-bottom`, `safe-left`, `safe-right` (CSS `env()` vars)
+- **Viewport units**: `screen-ios` (100vh), `screen-dynamic` (100dvh), `screen-small` (100svh)
+- **Touch**: iOS min 44px buttons (`min-h-[44px]`)
+- **Dark mode**: `darkMode: 'media'` respects system preference
+- **Custom utilities**: `ios-font`, `btn-ios`, `rounded-ios-button` for iOS UI polish
+- **Memoization pattern**: Compute class names via `useMemo()` in components
 
-### Component Patterns
-- **Section Components** (`src/components/sections/`):
-  - Accept optional `theme` prop if styling differs
-  - Use `Section` wrapper for consistent margins/layout
-  - Responsive: Base mobile, then `md:`, `lg:` breakpoints
-  
-- **UI Primitives** (`src/components/ui/`):
-  - **Button**: Accepts `variant`, `size`, `disabled` props
-  - **Badge**: For tech stacks/tags (background + text color pairs)
-  - **Hero**: Full-width hero section with gradient/animation
-  - **ProjectCard**: Extends Card with links and metadata
-  - **Section**: Reusable container with consistent spacing
-  - **ErrorBoundary**: Wraps Three.js Canvas3D for graceful fallback
+### Component Architecture
+**Section Components** (`src/components/sections/`):
+- Optional `theme` prop, wrap in `Section` container, mobile-first responsive
 
-### State Management
-- **Local state** via `useState` (no Redux/Zustand - kept simple)
-- **useCallback** for memoizing handlers (scroll listeners, nav clicks)
-- **useMemo** for expensive computations (current year, derived values)
-- **useRef** for tracking state across renders (scroll positions)
+**UI Primitives** (`src/components/ui/`):
+- **Button**: Memoized, Framer Motion `whileHover`/`whileTap`, variants (primary, secondary, outline)
+- **Badge**: Tech stack tags (color pairs)
+- **ErrorBoundary**: Wraps Three.js/risky components, graceful fallback
+
+**State Management**:
+- `useState` for local state (no Redux/Zustand)
+- `useCallback` for memoized handlers (scroll listeners, nav clicks)
+- `useMemo` for expensive computations (class names, animations, derived values)
+- `useRef` for cross-render state (scroll position tracking, animation refs)
 
 ---
 
-## Gemini API Integration Details
+## Gemini Integration Deep Dive
 
-### JSON Mode & Schema Validation
-Always use `responseMimeType: "application/json"` + `responseSchema` for structured output:
+### JSON Schema Validation (CRITICAL FOR SUCCESS)
+**Every structured response MUST use**:
 ```typescript
 config: {
   responseMimeType: "application/json",
   responseSchema: {
     type: Type.OBJECT,
-    properties: { /* ... */ },
-    required: ["field1", "field2"]
+    properties: {
+      name: { type: Type.STRING },
+      palette: {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: { hex: { type: Type.STRING }, label: { type: Type.STRING } }
+        }
+      }
+    },
+    required: ["name", "palette"]  // ⚠️ ALL fields must be listed
   }
 }
 ```
+**If schema `required` list doesn't match response fields, Gemini silently returns invalid JSON.**
 
-### Thinking Mode Configuration
-For deep generation tasks, enable thinking:
+### Thinking Mode (for Deep Generation)
 ```typescript
 thinkingConfig: { thinkingBudget: 32768 }  // 32KB max thinking tokens
 ```
 
 ### Image Handling
-- **Vision input**: `{ inlineData: { data: base64String, mimeType: 'image/jpeg' } }`
-- **Image output**: Extract from `response.candidates?.[0]?.content?.parts` → loop for `inlineData`
-- **Base64 handling**: Remove `data:image/png;base64,` prefix when working with raw base64
+- **Input**: `{ inlineData: { data: base64String, mimeType: 'image/jpeg' } }`
+- **Output**: Extract from `response.candidates?.[0]?.content?.parts` → loop for `inlineData`
+- **Base64 cleanup**: Remove `data:image/png;base64,` prefix before storing/passing
 
 ### Search-Grounded Chat
-- Uses `tools: [{ googleSearch: {} }]` for web search capability
-- System instruction: `"You are Astra, a master brand strategist. Use Google Search for up-to-date market trends."`
-- Returns `GenerateContentResponse` with grounding chunks
+- Uses `tools: [{ googleSearch: {} }]` for web search
+- System instruction: "You are Astra, a master brand strategist. Use Google Search for up-to-date market trends."
+- Returns grounding chunks for fact verification
 
 ---
 
-## Build & Development
+## Developer Workflows
 
-### Key Commands
+### Quick Commands
 ```bash
-npm run dev      # Vite dev server (port 3000, host 0.0.0.0 for network access)
-npm run build    # Production build (strict TypeScript, source maps disabled)
-npm run preview  # Local production preview (same as deployed)
-npm run lint     # Check for eslint errors
-npm run lint:fix # Auto-fix eslint issues
+npm run dev       # Vite dev server (localhost:3000, HMR hot reload)
+npm run build     # Strict TypeScript + minify (source maps off)
+npm run preview   # Test production build locally
+npm run lint      # ESLint check
+npm run lint:fix  # Auto-fix ESLint issues
 ```
 
-### Docker Commands
+### Docker Workflows
 ```bash
-# Using docker.sh utility script
-./docker.sh build dev              # Build development image
-./docker.sh build prod             # Build production image
-./docker.sh start dev              # Start dev container (hot reload)
-./docker.sh start prod             # Start prod container (optimized)
-./docker.sh logs dev               # View development logs
+# Via utility script
+./docker.sh build dev              # Build dev image
+./docker.sh start dev              # Start dev container (volume mounts, HMR)
+./docker.sh logs dev               # View dev logs
 ./docker.sh stop                   # Stop all containers
-./docker.sh clean all              # Remove all Docker resources
-./docker.sh shell dev              # Open shell in dev container
+./docker.sh shell dev              # Bash into container
 
-# Using docker-compose directly
-docker-compose --profile dev up -d  # Start development environment
-docker-compose --profile prod up -d # Start production environment
-docker-compose down                 # Stop all services
+# Via docker-compose
+docker-compose --profile dev up -d  # Start dev environment
+docker-compose --profile prod up -d # Start production
+docker-compose down                 # Stop all
 ```
 
 ### Environment Setup
-- **Required**: `GEMINI_API_KEY` in `.env.local`
-- **Vite injection**: Loaded via `loadEnv()` and injected to `process.env.API_KEY` and `process.env.GEMINI_API_KEY`
-- **Port**: 3000 (host 0.0.0.0 for external access)
-- **Docker**: Copy `.env.docker` → `.env.local` and fill in API key before running containers
+- **`.env.local`**: Create with `GEMINI_API_KEY=sk-...`
+- **Vite injection**: Loaded via `loadEnv()`, injected as `process.env.GEMINI_API_KEY`
+- **Port**: 3000 (host 0.0.0.0 for external network)
+- **Hot reload**: Vite watches all `src/` files
 
 ### Service Worker & PWA
-- Conditional registration in production only (`import.meta.env.PROD`)
-- Validates MIME type before registering `/sw.js`
-- Handles gracefully if missing (logs info, doesn't crash)
-- Entry point: `src/main.tsx`
+- Registered only in production (`import.meta.env.PROD`)
+- Validates MIME type before registration
+- Gracefully handles missing `/sw.js` (logs info)
+- Entry: `src/main.tsx`
 
-### Docker Configuration
-- **Dockerfile**: Production build with multi-stage (dependencies → builder → serve)
-- **Dockerfile.dev**: Development image with hot reload, volume mounts, git/curl installed
-- **docker-compose.yml**: Profiles for dev (with volumes) and prod (optimized, no volumes)
-- **.dockerignore**: Excludes node_modules, dist, .git for faster builds
-- **docker.sh**: Utility script for build, start, logs, clean, shell operations
-
-**Architecture**:
-- **Dev**: Vite dev server with HMR on port 3000, mounted source code for live editing
-- **Prod**: Optimized build served via `serve` with health checks, restart policy
+### Docker Architecture
+**Dev**: Vite dev server (HMR), volume mounts for live editing  
+**Prod**: Optimized build served via `serve`, health checks, restart policy
 
 ---
 
