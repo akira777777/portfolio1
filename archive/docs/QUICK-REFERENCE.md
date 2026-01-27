@@ -106,7 +106,7 @@ logPerformanceSummary();
 
 ### Before committing
 
-```
+```text
 [ ] npm run build - No errors?
 [ ] npm run lint - No warnings?
 [ ] npm run type-check - No type errors?
@@ -115,7 +115,7 @@ logPerformanceSummary();
 
 ### Before deploying
 
-```
+```text
 [ ] Carousel navigation works?
 [ ] Images load with lazy loading?
 [ ] API calls retry on error?
@@ -175,7 +175,7 @@ const items = useMemo(() => compute(), [dependencies]);
 ## 📚 Documentation Files
 
 | File | Purpose | Read when |
-|------|---------|-----------|
+| --- | --- | --- |
 | OPTIMIZATION-REPORT.md | Detailed optimization report | Need full details |
 | BEST-PRACTICES.md | Development best practices | Writing code |
 | MIGRATION-GUIDE.md | Integration guide | Integrating changes |
@@ -188,7 +188,7 @@ const items = useMemo(() => compute(), [dependencies]);
 
 ### Performance Targets
 
-```
+```text
 Bundle size:        < 500 KB ✅
 Page load:          < 3s ✅
 FCP (First paint):  < 1.5s ✅
@@ -198,7 +198,7 @@ Render time:        < 16ms ✅
 
 ### Accessibility (WCAG 2.1 AA)
 
-```
+```text
 All buttons have aria-label ✅
 All images have alt text ✅
 Keyboard navigation works ✅
@@ -208,7 +208,7 @@ Semantic HTML used ✅
 
 ### Code Quality
 
-```
+```text
 TypeScript errors:  0 ✅
 ESLint warnings:    0 ✅
 Type safety:        100% ✅
@@ -255,7 +255,7 @@ Code works exactly as before, but better!
 
 ## 🔗 Key Files Location
 
-```
+```text
 services/
 ├── geminiService.ts              # AI integration
 ├── apiErrorHandler.ts            # ✨ NEW: Error handling
@@ -284,7 +284,7 @@ src/
 ## 📊 Impact Summary
 
 | Aspect | Improvement |
-|--------|------------|
+| --- | --- |
 | Reliability | +85% (retry logic) |
 | Performance | -60% re-renders |
 | Type Safety | +30% (better types) |

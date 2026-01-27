@@ -39,6 +39,7 @@ try {
 ```
 
 **No breaking changes** - API signature is the same.
+
 ```typescript
 await GeminiService.generateBrandBible("Test mission");
 ---

@@ -78,7 +78,7 @@
 
 ### 📦 Размеры бандла
 
-```
+```text
 dist/assets/vendor-DbiWhUg4.js      141.07 kB │ gzip: 45.29 kB
 dist/assets/index-NsXNo1XR.css       13.27 kB │ gzip:  3.56 kB
 dist/assets/index-C1L7dlyz.js         6.61 kB │ gzip:  2.30 kB
@@ -107,7 +107,7 @@ svg2png public/pwa-512x512.svg --output public/pwa-512x512.png
 
 ### 2. Безопасность
 
-```bash  
+```bash
 # Обновить уязвимые зависимости
 npm audit fix --force
 # Или ручное обновление до Vite 7.x
@@ -141,11 +141,11 @@ npm audit fix --force
 
 1. **Для разработки** - всё готово, можно кодить! 🚀
 
-   ```bash
-   npm run dev  # http://localhost:3001
-   ```
+  ```bash
+  npm run dev  # http://localhost:3001
+  ```
 
-2. **Для продакшена**:
+1. **Для продакшена**:
    - Создать PNG иконки
    - Обновить уязвимые зависимости  
    - Настроить серверную инфраструктуру

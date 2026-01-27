@@ -1,4 +1,5 @@
 # 📚 React + Gemini Portfolio - Best Practices Guide
+
 ```typescript
 // ✅ Используйте useCallback для обработчиков
 const handleClick = useCallback((id: string) => {
