@@ -149,26 +149,33 @@ thinkingConfig: { thinkingBudget: 32768 }  // 32KB max thinking tokens
 
 ### Quick Commands
 ```bash
-npm run dev       # Vite dev server (localhost:3000, HMR hot reload)
-npm run build     # Strict TypeScript + minify (source maps off)
-npm run preview   # Test production build locally
-npm run lint      # ESLint check
-npm run lint:fix  # Auto-fix ESLint issues
+npm run dev         # Vite dev server (localhost:3000, HMR hot reload)
+npm run build       # Strict TypeScript + minify (source maps off) 
+npm run preview     # Test production build locally
+npm run lint        # ESLint check with cache
+npm run lint:fix    # Auto-fix ESLint issues
+npm run type-check  # TypeScript checking without build
+npm run build:analyze # Bundle size analysis
+npm run optimize    # Full optimization pipeline
+node scripts/ios-setup.js # iOS environment setup & testing
 ```
 
-### Docker Workflows
+### Docker Workflows (Production-Ready)
 ```bash
-# Via utility script
-./docker.sh build dev              # Build dev image
-./docker.sh start dev              # Start dev container (volume mounts, HMR)
-./docker.sh logs dev               # View dev logs
+# Complete Docker Management via ./docker.sh
+./docker.sh build [dev|prod|all]   # Build Docker images
+./docker.sh start [dev|prod]       # Start containers (dev=HMR, prod=optimized)
 ./docker.sh stop                   # Stop all containers
-./docker.sh shell dev              # Bash into container
+./docker.sh restart [dev|prod]     # Restart specific environment
+./docker.sh logs [dev|prod]        # View container logs
+./docker.sh shell [dev|prod]       # Bash into running container
+./docker.sh status                 # Show container status
+./docker.sh clean [all]            # Clean up Docker resources
 
-# Via docker-compose
-docker-compose --profile dev up -d  # Start dev environment
-docker-compose --profile prod up -d # Start production
-docker-compose down                 # Stop all
+# Docker Compose Profiles
+docker-compose --profile dev up -d  # Development: volume mounts, HMR
+docker-compose --profile prod up -d # Production: immutable, health checks
+docker-compose down                 # Stop all services
 ```
 
 ### Environment Setup
