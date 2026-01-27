@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 
 interface CardProps {
   image?: string;
@@ -8,21 +8,20 @@ interface CardProps {
   onClick?: () => void;
 }
 
-export const Card: React.FC<CardProps> = ({ image, title, description, tags, onClick }) => {
+const CardComponent: React.FC<CardProps> = ({ image, title, description, tags }) => {
   return (
-    <button
-      onClick={onClick}
-      onKeyDown={(e) => e.key === 'Enter' && onClick?.()}
-      className="w-[300px] h-[400px] rounded-3xl overflow-hidden bg-[#181818] border border-[#383737] cursor-pointer group hover:shadow-xl transition-all duration-300 text-left"
-      type="button"
-      aria-label={`${title} project card`}
+    <div
+      className="w-[300px] h-[400px] rounded-3xl overflow-hidden bg-[#181818] border border-[#383737] group hover:shadow-xl transition-all duration-300 text-left focus-within:ring-2 focus-within:ring-blue-500"
+      role="article"
+      aria-label={title}
     >
       {/* Image */}
       {image && (
         <div className="w-full h-[60%] overflow-hidden bg-gradient-to-br from-[#262626] to-[#181818]">
           <img
             src={image}
-            alt={title}
+            alt={`${title} project showcase`}
+            loading="lazy"
             className="w-full h-full object-cover brightness-75 group-hover:brightness-100 transition-all duration-300"
           />
         </div>
@@ -37,11 +36,12 @@ export const Card: React.FC<CardProps> = ({ image, title, description, tags, onC
 
         {/* Tags */}
         {tags && tags.length > 0 && (
-          <div className="flex flex-wrap gap-2 mt-3">
+          <div className="flex flex-wrap gap-2 mt-3" role="list">
             {tags.slice(0, 2).map((tag) => (
               <span
                 key={`tag-${tag}`}
                 className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 bg-[#262626] text-gray-300 rounded-full border border-[#383737]"
+                role="listitem"
               >
                 {tag}
               </span>
@@ -49,6 +49,8 @@ export const Card: React.FC<CardProps> = ({ image, title, description, tags, onC
           </div>
         )}
       </div>
-    </button>
+    </div>
   );
 };
+
+export const Card = memo(CardComponent);

@@ -2,8 +2,7 @@ import React, { useEffect, lazy, Suspense, useState, useCallback, useMemo } from
 import { motion } from 'framer-motion'
 import { isIOS, getSafeAreaInsets, optimizeForIOS } from './utils/ios'
 
-// Import new Figma-based components
-import { Navbar } from '../components/Navbar'
+// Import components
 import Footer from '../components/Footer'
 import { Carousel } from '../components/Carousel'
 import { ContactWindow } from '../components/ContactWindow'
@@ -111,6 +110,10 @@ function App() {
   // Current year - cached
   const currentYear = useMemo(() => new Date().getFullYear(), [])
 
+  const handleNavLogoClick = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
+
   return (
     <div className="relative w-full bg-white text-slate-900 ios-font">
       {/* Progress bar */}
@@ -119,22 +122,22 @@ function App() {
         style={{ scaleX: scrollProgress / 100 }}
       />
 
-      {/* New Navbar Component */}
-      <Navbar logoText="Dev" onLogoClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
-
-      {/* Navigation - Original */}
+      {/* Consolidated Navigation - Desktop + Mobile */}
       <motion.nav
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        className="fixed top-10 left-0 right-0 pt-safe px-safe bg-white/80 backdrop-blur-lg border-b border-slate-200/50 z-40"
+        className="fixed top-0 left-0 right-0 pt-safe px-safe bg-white/80 backdrop-blur-lg border-b border-slate-200/50 z-40"
       >
         <div className="max-w-6xl mx-auto h-16 flex items-center justify-between">
-          <motion.div
+          <motion.button
+            onClick={handleNavLogoClick}
+            className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
             whileHover={{ scale: 1.05 }}
-            className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
+            whileTap={{ scale: 0.95 }}
+            aria-label="Home"
           >
             Dev
-          </motion.div>
+          </motion.button>
 
           {/* Desktop nav */}
           <div className="hidden md:flex gap-2">

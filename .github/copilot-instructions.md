@@ -179,10 +179,11 @@ docker-compose down                 # Stop all services
 ```
 
 ### Environment Setup
-- **`.env.local`**: Create with `GEMINI_API_KEY=sk-...`
-- **Vite injection**: Loaded via `loadEnv()`, injected as `process.env.GEMINI_API_KEY`
-- **Port**: 3000 (host 0.0.0.0 for external network)
-- **Hot reload**: Vite watches all `src/` files
+- **`.env.local`**: Create with `GEMINI_API_KEY=sk-...` (use `cp .env.docker .env.local` template)
+- **Vite injection**: Loaded via `loadEnv()`, injected as both `process.env.API_KEY` and `process.env.GEMINI_API_KEY`
+- **Port**: 3000 (host 0.0.0.0 for Docker/external network access)
+- **Hot reload**: Vite watches all `src/` files with 100ms polling
+- **iOS Testing**: Run `node scripts/ios-setup.js` for complete iOS environment validation
 
 ### Service Worker & PWA
 - Registered only in production (`import.meta.env.PROD`)
@@ -190,9 +191,25 @@ docker-compose down                 # Stop all services
 - Gracefully handles missing `/sw.js` (logs info)
 - Entry: `src/main.tsx`
 
-### Docker Architecture
-**Dev**: Vite dev server (HMR), volume mounts for live editing  
-**Prod**: Optimized build served via `serve`, health checks, restart policy
+### Docker Architecture (Production-Grade)
+**Development Environment**:
+- Image: `portfolio-dev:latest` (~900MB with dev tools)
+- Base: `node:20-alpine` + git, curl, wget
+- Features: Volume mounts, HMR, live editing
+- Health checks: curl every 30s
+- Command: `npm run dev -- --host`
+
+**Production Environment**:
+- Image: `portfolio-prod:latest` (~150MB optimized)
+- Multi-stage build: dependencies → builder → serve
+- Features: Immutable, health checks, auto-restart
+- Command: `serve -s dist -l 3000`
+- Network: Isolated bridge (`portfolio-network`)
+
+**CI/CD Integration**:
+- GitHub Actions: `.github/workflows/docker-build.yml`
+- Automated builds on push/PR to main/develop
+- Tests both dev and prod images
 
 ---
 
@@ -233,22 +250,28 @@ Suspense boundary → lazy import (Hero, ProjectsSection, etc.)
 
 ## Code Quality Standards
 - **Strict TypeScript**: No `any` types; use generics/interfaces for flexibility
+- **Build Optimization**: Bundle splitting (vendor, 3d-libs, react-dom, framer-motion chunks)
+- **Performance**: Memoize callbacks, lazy load sections, throttle scroll handlers (requestAnimationFrame)
 - **Accessibility**: Semantic HTML (`<section>`, `<header>`), ARIA labels on interactive elements
-- **Performance**: Memoize callbacks, lazy load heavy components, throttle scroll handlers
 - **Mobile-first CSS**: Start with base styles, use `md:`, `lg:` for desktop enhancements
 - **Error Boundaries**: Wrap Three.js Canvas3D and other error-prone components
+- **ESLint Config**: Supports JS/TS/TSX/JSON/Markdown/CSS with caching enabled
+- **iOS Optimization**: Use `scripts/ios-setup.js` for comprehensive iOS testing checklist
 
 ---
 
 ## Common Pitfalls to Avoid
 
-❌ **Wrong API key variable**: Use `process.env.GEMINI_API_KEY` (matches Vite define config)  
+❌ **Wrong API key variable**: Use both `process.env.API_KEY` and `process.env.GEMINI_API_KEY` (Vite injects both)  
 ❌ **Mixing old `components/` with new `src/components/`**: Migrate old files or rename  
 ❌ **Not handling Gemini rate limits (429 errors)**: Add retry logic with exponential backoff  
 ❌ **Hardcoding viewport values**: Use Tailwind utilities (`safe-*`, `screen-*`) instead  
 ❌ **Forgetting `responseMimeType: "application/json"`**: Response won't be valid JSON  
-❌ **Missing required fields in responseSchema**: Gemini fails if schema doesn't match  
+❌ **Missing required fields in responseSchema**: Gemini fails if schema doesn't match exactly  
 ❌ **Not wrapping async Gemini calls in try-catch**: Silent failures in production  
+❌ **Docker environment issues**: Always use `./docker.sh` script instead of raw docker commands  
+❌ **Bundle size issues**: Run `npm run build:analyze` to identify large chunks  
+❌ **iOS testing gaps**: Use `node scripts/ios-setup.js` for comprehensive device/browser validation  
 
 ---
 
@@ -260,8 +283,9 @@ Suspense boundary → lazy import (Hero, ProjectsSection, etc.)
 **Cause**: Vite `define` config not injecting API key  
 **Fix**: 
 1. Check `vite.config.ts` has both `process.env.API_KEY` and `process.env.GEMINI_API_KEY`
-2. Verify `.env.local` exists with `GEMINI_API_KEY=sk-...`
+2. Verify `.env.local` exists with `GEMINI_API_KEY=sk-...` (use `cp .env.docker .env.local`)
 3. Restart dev server: `npm run dev`
+4. For Docker: Ensure `.env.local` exists before `./docker.sh start`
 
 #### "Error: Invalid JSON response from Gemini"
 **Cause**: Response schema mismatch or model returning unexpected format  
@@ -311,6 +335,17 @@ return await GeminiService.generateAbstractPlaceholder();
 
 ### Build & Deployment Issues
 
+#### Bundle size optimization and analysis
+**Commands**: 
+- `npm run build:analyze` - Generate bundle size visualization
+- `npm run optimize` - Full optimization pipeline
+**Key chunks produced**:
+- `3d-libs` chunk: Three.js + R3F (~878 KB)
+- `react-dom` chunk: React DOM (~134 KB) 
+- `framer-motion` chunk: Animation library (~115 KB)
+- `src/components/three` chunk: Custom 3D components (~4.2 KB)
+- `src/components/sections` chunk: Page sections (~10.7 KB)
+
 #### Vite build fails with "Cannot find module"
 **Cause**: Import path aliases not resolved  
 **Fix**: Verify `vite.config.ts` and `tsconfig.json` have matching resolve paths:
@@ -331,6 +366,15 @@ resolve: { alias: { '@': path.resolve(__dirname, '.') } }
 #### Service worker not registering in production
 **Cause**: `/sw.js` missing or served with wrong MIME type  
 **Fix**: App gracefully handles missing SW in `src/main.tsx` - check browser console for warnings
+
+#### Docker container issues
+**Cause**: Environment setup, missing `.env.local`, or Docker daemon issues
+**Fix**:
+1. Ensure Docker is running: `docker --version`
+2. Create environment: `cp .env.docker .env.local` and add GEMINI_API_KEY
+3. Use utility script: `./docker.sh build dev && ./docker.sh start dev`
+4. Check logs: `./docker.sh logs dev`
+5. Shell access for debugging: `./docker.sh shell dev`
 
 ### Component & Performance Issues
 
@@ -366,6 +410,23 @@ useEffect(() => {
 #### Framer Motion animations cause jank
 **Cause**: Layout animations without GPU acceleration  
 **Fix**: Use `transform` and `opacity` for animations, avoid layout properties
+
+#### iOS-specific testing and validation
+**Tool**: `node scripts/ios-setup.js` - comprehensive iOS environment checker
+**Validates**:
+- iOS-optimized dependencies (framer-motion, intersection-observer, vite-plugin-pwa)
+- PWA configuration (apple-touch-icon, standalone display, portrait orientation)
+- CSS utilities (safe areas, viewport units)  
+- TypeScript compilation + ESLint + build process
+- Generates `IOS_TESTING_CHECKLIST.md` for manual device testing
+
+#### Bundle performance issues
+**Cause**: Large chunks loading synchronously, missing lazy loading
+**Fix**:
+1. Analyze: `npm run build:analyze` to identify large dependencies
+2. Check chunk splitting is working (vendor, 3d-libs, react-dom should be separate)
+3. Verify lazy loading: `const Component = lazy(() => import('./Component'))`
+4. Ensure Suspense boundaries wrap lazy components
 
 ---
 
